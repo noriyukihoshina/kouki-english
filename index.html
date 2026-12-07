@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>高校受験 英単語帳 (240問版)</title>
+    <title>高校受験 英単語帳 (幸希・入試直前強化版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -28,7 +28,8 @@
         <div class="inline-block px-3 py-0.5 bg-orange-100 text-orange-800 text-xs font-bold rounded-full mb-1">
             幸希 向け高校受験対策
         </div>
-        <h1 class="text-2xl font-bold text-gray-800">高校受験対策 英単語帳 (1〜240問)</h1>
+        <h1 id="app-main-title" class="text-2xl font-bold text-gray-800">高校受験対策 英単語帳 (484問)</h1>
+        <div id="phase-status-note" class="mt-1 text-xs font-bold text-orange-700 hidden"></div>
         
         <div class="mt-3 flex flex-wrap justify-center items-center gap-2 text-xs md:text-sm text-gray-600 bg-orange-50/80 p-2 rounded-lg max-w-xl mx-auto border border-orange-200">
             <span class="font-semibold text-orange-900 flex items-center">
@@ -64,6 +65,12 @@
                 <button id="mode-all-btn" class="px-6 py-2 rounded-full font-bold text-sm bg-white text-gray-900 shadow transition-all duration-200" onclick="setMode('all')">全問モード</button>
                 <button id="mode-review-btn" class="px-6 py-2 rounded-full font-bold text-sm text-white/80 hover:text-white transition-all duration-200" onclick="setMode('review')">
                     復習モード <span id="review-count-badge" class="ml-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white hidden">0</span>
+                </button>
+            </div>
+
+            <div id="graduated-toggle-wrap" class="mb-3 hidden">
+                <button id="graduated-toggle-btn" onclick="toggleGraduatedMode()" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/90 text-orange-800 border border-orange-200 shadow-sm hover:bg-white transition-all">
+                    🎓 ラスト1週間用：全884問に切替（卒業357問も含める）
                 </button>
             </div>
 
@@ -173,7 +180,7 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // --- 484 words ---
+        // --- 884 words (既存484 + 千葉県公立入試直前400) ---
         const initialWordList = [
             { id: 1, en: "people", kana: "（ピープル）", ja: "人々", mistakes: 0, history: [] },
             { id: 2, en: "one", kana: "（ワン）", ja: "1", mistakes: 0, history: [] },
@@ -658,7 +665,408 @@
             { id: 481, en: "so far", kana: "（ソー ファー）", ja: "これまでのところ", mistakes: 0, history: [] },
             { id: 482, en: "a lot of", kana: "（ア ロット オブ）", ja: "たくさんの", mistakes: 0, history: [] },
             { id: 483, en: "plenty of", kana: "（プレンティ オブ）", ja: "たくさんの", mistakes: 0, history: [] },
-            { id: 484, en: "in order to", kana: "（イン オーダー トゥ）", ja: "～するために", mistakes: 0, history: [] }
+            { id: 484, en: "in order to", kana: "（イン オーダー トゥ）", ja: "～するために", mistakes: 0, history: [] },
+            // --- 千葉県公立入試直前対策 追加400問 (id: 485〜884) ---
+            { id: 485, en: "student", kana: "（スチューデント）", ja: "生徒・学生", mistakes: 0, history: [] },
+            { id: 486, en: "teacher", kana: "（ティーチャー）", ja: "先生", mistakes: 0, history: [] },
+            { id: 487, en: "animal", kana: "（アニマル）", ja: "動物", mistakes: 0, history: [] },
+            { id: 488, en: "flower", kana: "（フラワー）", ja: "花", mistakes: 0, history: [] },
+            { id: 489, en: "hour", kana: "（アワー）", ja: "1時間", mistakes: 0, history: [] },
+            { id: 490, en: "bicycle", kana: "（バイシクル）", ja: "自転車", mistakes: 0, history: [] },
+            { id: 491, en: "dictionary", kana: "（ディクショナリー）", ja: "辞書", mistakes: 0, history: [] },
+            { id: 492, en: "problem", kana: "（プロブレム）", ja: "問題", mistakes: 0, history: [] },
+            { id: 493, en: "environment", kana: "（インヴァイロンメント）", ja: "環境", mistakes: 0, history: [] },
+            { id: 494, en: "company", kana: "（カンパニー）", ja: "会社", mistakes: 0, history: [] },
+            { id: 495, en: "room", kana: "（ルーム）", ja: "部屋", mistakes: 0, history: [] },
+            { id: 496, en: "paper", kana: "（ペイパー）", ja: "紙・論文", mistakes: 0, history: [] },
+            { id: 497, en: "trip", kana: "（トリップ）", ja: "旅行", mistakes: 0, history: [] },
+            { id: 498, en: "tour", kana: "（トゥアー）", ja: "ツアー・見学", mistakes: 0, history: [] },
+            { id: 499, en: "plant", kana: "（プラント）", ja: "植物；植える", mistakes: 0, history: [] },
+            { id: 500, en: "member", kana: "（メンバー）", ja: "一員・メンバー", mistakes: 0, history: [] },
+            { id: 501, en: "lesson", kana: "（レッスン）", ja: "授業・けいこ", mistakes: 0, history: [] },
+            { id: 502, en: "fruit", kana: "（フルート）", ja: "果物", mistakes: 0, history: [] },
+            { id: 503, en: "website", kana: "（ウェブサイト）", ja: "ウェブサイト", mistakes: 0, history: [] },
+            { id: 504, en: "presentation", kana: "（プレゼンテーション）", ja: "発表", mistakes: 0, history: [] },
+            { id: 505, en: "contest", kana: "（コンテスト）", ja: "コンテスト・大会", mistakes: 0, history: [] },
+            { id: 506, en: "vacation", kana: "（ヴェイケイション）", ja: "休暇", mistakes: 0, history: [] },
+            { id: 507, en: "ground", kana: "（グラウンド）", ja: "地面・運動場", mistakes: 0, history: [] },
+            { id: 508, en: "seed", kana: "（シード）", ja: "種", mistakes: 0, history: [] },
+            { id: 509, en: "month", kana: "（マンス）", ja: "（暦の）月", mistakes: 0, history: [] },
+            { id: 510, en: "aquarium", kana: "（アクウェアリアム）", ja: "水族館", mistakes: 0, history: [] },
+            { id: 511, en: "amount", kana: "（アマウント）", ja: "量", mistakes: 0, history: [] },
+            { id: 512, en: "goal", kana: "（ゴウル）", ja: "目標・ゴール", mistakes: 0, history: [] },
+            { id: 513, en: "message", kana: "（メッセージ）", ja: "伝言・メッセージ", mistakes: 0, history: [] },
+            { id: 514, en: "area", kana: "（エリア）", ja: "地域", mistakes: 0, history: [] },
+            { id: 515, en: "story", kana: "（ストーリー）", ja: "話・物語", mistakes: 0, history: [] },
+            { id: 516, en: "university", kana: "（ユーニヴァーシティ）", ja: "大学", mistakes: 0, history: [] },
+            { id: 517, en: "transportation", kana: "（トランスポテイション）", ja: "交通機関・輸送", mistakes: 0, history: [] },
+            { id: 518, en: "industry", kana: "（インダストリー）", ja: "産業", mistakes: 0, history: [] },
+            { id: 519, en: "group", kana: "（グループ）", ja: "集団・グループ", mistakes: 0, history: [] },
+            { id: 520, en: "letter", kana: "（レター）", ja: "手紙・文字", mistakes: 0, history: [] },
+            { id: 521, en: "floor", kana: "（フロア）", ja: "床・（建物の）階", mistakes: 0, history: [] },
+            { id: 522, en: "mountain", kana: "（マウンテン）", ja: "山", mistakes: 0, history: [] },
+            { id: 523, en: "plan", kana: "（プラン）", ja: "計画；計画する", mistakes: 0, history: [] },
+            { id: 524, en: "movie", kana: "（ムーヴィー）", ja: "映画", mistakes: 0, history: [] },
+            { id: 525, en: "nature", kana: "（ネイチャー）", ja: "自然", mistakes: 0, history: [] },
+            { id: 526, en: "system", kana: "（システム）", ja: "仕組み・制度", mistakes: 0, history: [] },
+            { id: 527, en: "job", kana: "（ジョブ）", ja: "仕事", mistakes: 0, history: [] },
+            { id: 528, en: "ticket", kana: "（ティケット）", ja: "切符・チケット", mistakes: 0, history: [] },
+            { id: 529, en: "research", kana: "（リサーチ）", ja: "研究；研究する", mistakes: 0, history: [] },
+            { id: 530, en: "tourist", kana: "（トゥアリスト）", ja: "観光客", mistakes: 0, history: [] },
+            { id: 531, en: "dream", kana: "（ドリーム）", ja: "夢", mistakes: 0, history: [] },
+            { id: 532, en: "present", kana: "（プレゼント）", ja: "贈り物；現在の", mistakes: 0, history: [] },
+            { id: 533, en: "concert", kana: "（コンサート）", ja: "演奏会", mistakes: 0, history: [] },
+            { id: 534, en: "date", kana: "（デイト）", ja: "日付", mistakes: 0, history: [] },
+            { id: 535, en: "river", kana: "（リヴァー）", ja: "川", mistakes: 0, history: [] },
+            { id: 536, en: "town", kana: "（タウン）", ja: "町", mistakes: 0, history: [] },
+            { id: 537, en: "age", kana: "（エイジ）", ja: "年齢・時代", mistakes: 0, history: [] },
+            { id: 538, en: "air", kana: "（エア）", ja: "空気", mistakes: 0, history: [] },
+            { id: 539, en: "money", kana: "（マニー）", ja: "お金", mistakes: 0, history: [] },
+            { id: 540, en: "newspaper", kana: "（ニューズペイパー）", ja: "新聞", mistakes: 0, history: [] },
+            { id: 541, en: "map", kana: "（マップ）", ja: "地図", mistakes: 0, history: [] },
+            { id: 542, en: "bird", kana: "（バード）", ja: "鳥", mistakes: 0, history: [] },
+            { id: 543, en: "store", kana: "（ストア）", ja: "店", mistakes: 0, history: [] },
+            { id: 544, en: "road", kana: "（ロウド）", ja: "道路", mistakes: 0, history: [] },
+            { id: 545, en: "homework", kana: "（ホウムワーク）", ja: "宿題", mistakes: 0, history: [] },
+            { id: 546, en: "farmer", kana: "（ファーマー）", ja: "農場経営者・農家", mistakes: 0, history: [] },
+            { id: 547, en: "pollution", kana: "（ポリューション）", ja: "汚染", mistakes: 0, history: [] },
+            { id: 548, en: "proverb", kana: "（プラヴァーブ）", ja: "ことわざ", mistakes: 0, history: [] },
+            { id: 549, en: "parent", kana: "（ペアレント）", ja: "親", mistakes: 0, history: [] },
+            { id: 550, en: "housework", kana: "（ハウスワーク）", ja: "家事", mistakes: 0, history: [] },
+            { id: 551, en: "entrance", kana: "（エントランス）", ja: "入口", mistakes: 0, history: [] },
+            { id: 552, en: "planet", kana: "（プラネット）", ja: "惑星", mistakes: 0, history: [] },
+            { id: 553, en: "adult", kana: "（アダルト）", ja: "大人", mistakes: 0, history: [] },
+            { id: 554, en: "classmate", kana: "（クラスメイト）", ja: "同級生", mistakes: 0, history: [] },
+            { id: 555, en: "technique", kana: "（テクニーク）", ja: "技術・技法", mistakes: 0, history: [] },
+            { id: 556, en: "effect", kana: "（イフェクト）", ja: "効果・影響", mistakes: 0, history: [] },
+            { id: 557, en: "voice", kana: "（ヴォイス）", ja: "声", mistakes: 0, history: [] },
+            { id: 558, en: "agriculture", kana: "（アグリカルチャー）", ja: "農業", mistakes: 0, history: [] },
+            { id: 559, en: "carbon dioxide", kana: "（カーボン ダイアクサイド）", ja: "二酸化炭素", mistakes: 0, history: [] },
+            { id: 560, en: "dish", kana: "（ディッシュ）", ja: "料理・皿", mistakes: 0, history: [] },
+            { id: 561, en: "expression", kana: "（イクスプレッション）", ja: "表現", mistakes: 0, history: [] },
+            { id: 562, en: "video", kana: "（ヴィディオウ）", ja: "動画", mistakes: 0, history: [] },
+            { id: 563, en: "exchange", kana: "（イクスチェインジ）", ja: "交換；交換する", mistakes: 0, history: [] },
+            { id: 564, en: "land", kana: "（ランド）", ja: "陸・土地", mistakes: 0, history: [] },
+            { id: 565, en: "ocean", kana: "（オウシャン）", ja: "海洋", mistakes: 0, history: [] },
+            { id: 566, en: "temperature", kana: "（テンパラチャー）", ja: "気温・温度", mistakes: 0, history: [] },
+            { id: 567, en: "resource", kana: "（リーソース）", ja: "資源", mistakes: 0, history: [] },
+            { id: 568, en: "technology", kana: "（テクノロジー）", ja: "科学技術", mistakes: 0, history: [] },
+            { id: 569, en: "internet", kana: "（インターネット）", ja: "インターネット", mistakes: 0, history: [] },
+            { id: 570, en: "smartphone", kana: "（スマートフォウン）", ja: "スマートフォン", mistakes: 0, history: [] },
+            { id: 571, en: "skill", kana: "（スキル）", ja: "技能", mistakes: 0, history: [] },
+            { id: 572, en: "knowledge", kana: "（ナリッジ）", ja: "知識", mistakes: 0, history: [] },
+            { id: 573, en: "ability", kana: "（アビリティ）", ja: "能力", mistakes: 0, history: [] },
+            { id: 574, en: "effort", kana: "（エフォート）", ja: "努力", mistakes: 0, history: [] },
+            { id: 575, en: "answer", kana: "（アンサー）", ja: "答え；答える", mistakes: 0, history: [] },
+            { id: 576, en: "advice", kana: "（アドヴァイス）", ja: "助言", mistakes: 0, history: [] },
+            { id: 577, en: "difference", kana: "（ディファレンス）", ja: "違い", mistakes: 0, history: [] },
+            { id: 578, en: "way", kana: "（ウェイ）", ja: "方法・道", mistakes: 0, history: [] },
+            { id: 579, en: "part", kana: "（パート）", ja: "部分", mistakes: 0, history: [] },
+            { id: 580, en: "place", kana: "（プレイス）", ja: "場所", mistakes: 0, history: [] },
+            { id: 581, en: "end", kana: "（エンド）", ja: "終わり", mistakes: 0, history: [] },
+            { id: 582, en: "side", kana: "（サイド）", ja: "側・面", mistakes: 0, history: [] },
+            { id: 583, en: "point", kana: "（ポイント）", ja: "要点・点", mistakes: 0, history: [] },
+            { id: 584, en: "type", kana: "（タイプ）", ja: "種類・型", mistakes: 0, history: [] },
+            { id: 585, en: "role", kana: "（ロウル）", ja: "役割", mistakes: 0, history: [] },
+            { id: 586, en: "community", kana: "（コミュニティ）", ja: "地域社会", mistakes: 0, history: [] },
+            { id: 587, en: "generation", kana: "（ジェネレイション）", ja: "世代", mistakes: 0, history: [] },
+            { id: 588, en: "population", kana: "（パピュレイション）", ja: "人口", mistakes: 0, history: [] },
+            { id: 589, en: "medicine", kana: "（メディスン）", ja: "薬・医学", mistakes: 0, history: [] },
+            { id: 590, en: "hospital", kana: "（ハスピタル）", ja: "病院", mistakes: 0, history: [] },
+            { id: 591, en: "museum", kana: "（ミューズィアム）", ja: "博物館・美術館", mistakes: 0, history: [] },
+            { id: 592, en: "library", kana: "（ライブラリー）", ja: "図書館", mistakes: 0, history: [] },
+            { id: 593, en: "art", kana: "（アート）", ja: "芸術・美術", mistakes: 0, history: [] },
+            { id: 594, en: "sound", kana: "（サウンド）", ja: "音；〜に聞こえる", mistakes: 0, history: [] },
+            { id: 595, en: "power", kana: "（パワー）", ja: "力・電力", mistakes: 0, history: [] },
+            { id: 596, en: "heart", kana: "（ハート）", ja: "心・心臓", mistakes: 0, history: [] },
+            { id: 597, en: "mind", kana: "（マインド）", ja: "心・精神", mistakes: 0, history: [] },
+            { id: 598, en: "body", kana: "（バディ）", ja: "体", mistakes: 0, history: [] },
+            { id: 599, en: "moment", kana: "（モウメント）", ja: "瞬間", mistakes: 0, history: [] },
+            { id: 600, en: "war", kana: "（ウォー）", ja: "戦争", mistakes: 0, history: [] },
+            { id: 601, en: "peace", kana: "（ピース）", ja: "平和", mistakes: 0, history: [] },
+            { id: 602, en: "disaster", kana: "（ディザスター）", ja: "災害", mistakes: 0, history: [] },
+            { id: 603, en: "earthquake", kana: "（アースクウェイク）", ja: "地震", mistakes: 0, history: [] },
+            { id: 604, en: "damage", kana: "（ダミッジ）", ja: "被害；損害を与える", mistakes: 0, history: [] },
+            { id: 605, en: "survey", kana: "（サーヴェイ）", ja: "調査", mistakes: 0, history: [] },
+            { id: 606, en: "graph", kana: "（グラフ）", ja: "グラフ", mistakes: 0, history: [] },
+            { id: 607, en: "percent", kana: "（パーセント）", ja: "パーセント", mistakes: 0, history: [] },
+            { id: 608, en: "topic", kana: "（タピック）", ja: "話題", mistakes: 0, history: [] },
+            { id: 609, en: "speech", kana: "（スピーチ）", ja: "演説・スピーチ", mistakes: 0, history: [] },
+            { id: 610, en: "sign", kana: "（サイン）", ja: "標識・合図・兆候", mistakes: 0, history: [] },
+            { id: 611, en: "character", kana: "（キャラクター）", ja: "登場人物・性格", mistakes: 0, history: [] },
+            { id: 612, en: "habit", kana: "（ハビット）", ja: "習慣・くせ", mistakes: 0, history: [] },
+            { id: 613, en: "meal", kana: "（ミール）", ja: "食事", mistakes: 0, history: [] },
+            { id: 614, en: "guest", kana: "（ゲスト）", ja: "客", mistakes: 0, history: [] },
+            { id: 615, en: "neighbor", kana: "（ネイバー）", ja: "近所の人", mistakes: 0, history: [] },
+            { id: 616, en: "stranger", kana: "（ストレインジャー）", ja: "見知らぬ人", mistakes: 0, history: [] },
+            { id: 617, en: "interview", kana: "（インタヴュー）", ja: "面接・インタビュー", mistakes: 0, history: [] },
+            { id: 618, en: "memory", kana: "（メモリー）", ja: "記憶・思い出", mistakes: 0, history: [] },
+            { id: 619, en: "feeling", kana: "（フィーリング）", ja: "感情・気持ち", mistakes: 0, history: [] },
+            { id: 620, en: "mistake", kana: "（ミステイク）", ja: "間違い", mistakes: 0, history: [] },
+            { id: 621, en: "view", kana: "（ヴュー）", ja: "眺め・意見", mistakes: 0, history: [] },
+            { id: 622, en: "fact", kana: "（ファクト）", ja: "事実", mistakes: 0, history: [] },
+            { id: 623, en: "action", kana: "（アクション）", ja: "行動", mistakes: 0, history: [] },
+            { id: 624, en: "human", kana: "（ヒューマン）", ja: "人間；人間の", mistakes: 0, history: [] },
+            { id: 625, en: "turn", kana: "（ターン）", ja: "曲がる・回す；順番", mistakes: 0, history: [] },
+            { id: 626, en: "check", kana: "（チェック）", ja: "確認する", mistakes: 0, history: [] },
+            { id: 627, en: "move", kana: "（ムーヴ）", ja: "動く・引っ越す・感動させる", mistakes: 0, history: [] },
+            { id: 628, en: "wait", kana: "（ウェイト）", ja: "待つ", mistakes: 0, history: [] },
+            { id: 629, en: "travel", kana: "（トラヴェル）", ja: "旅行する", mistakes: 0, history: [] },
+            { id: 630, en: "teach", kana: "（ティーチ）", ja: "教える", mistakes: 0, history: [] },
+            { id: 631, en: "finish", kana: "（フィニッシュ）", ja: "終える", mistakes: 0, history: [] },
+            { id: 632, en: "hold", kana: "（ホウルド）", ja: "持つ・開催する", mistakes: 0, history: [] },
+            { id: 633, en: "forget", kana: "（フォゲット）", ja: "忘れる", mistakes: 0, history: [] },
+            { id: 634, en: "connect", kana: "（コネクト）", ja: "つなぐ", mistakes: 0, history: [] },
+            { id: 635, en: "ride", kana: "（ライド）", ja: "乗る", mistakes: 0, history: [] },
+            { id: 636, en: "enter", kana: "（エンター）", ja: "入る", mistakes: 0, history: [] },
+            { id: 637, en: "trust", kana: "（トラスト）", ja: "信頼する", mistakes: 0, history: [] },
+            { id: 638, en: "guess", kana: "（ゲス）", ja: "推測する", mistakes: 0, history: [] },
+            { id: 639, en: "begin", kana: "（ビギン）", ja: "始める・始まる", mistakes: 0, history: [] },
+            { id: 640, en: "wish", kana: "（ウィッシュ）", ja: "願う", mistakes: 0, history: [] },
+            { id: 641, en: "cheer", kana: "（チアー）", ja: "元気づける・応援する", mistakes: 0, history: [] },
+            { id: 642, en: "pay", kana: "（ペイ）", ja: "支払う", mistakes: 0, history: [] },
+            { id: 643, en: "spread", kana: "（スプレッド）", ja: "広がる・広げる", mistakes: 0, history: [] },
+            { id: 644, en: "carry", kana: "（キャリー）", ja: "運ぶ", mistakes: 0, history: [] },
+            { id: 645, en: "add", kana: "（アッド）", ja: "加える", mistakes: 0, history: [] },
+            { id: 646, en: "recommend", kana: "（レコメンド）", ja: "勧める", mistakes: 0, history: [] },
+            { id: 647, en: "grow", kana: "（グロウ）", ja: "育つ・育てる", mistakes: 0, history: [] },
+            { id: 648, en: "lose", kana: "（ルーズ）", ja: "失う・負ける", mistakes: 0, history: [] },
+            { id: 649, en: "win", kana: "（ウィン）", ja: "勝つ", mistakes: 0, history: [] },
+            { id: 650, en: "fall", kana: "（フォール）", ja: "落ちる；秋", mistakes: 0, history: [] },
+            { id: 651, en: "die", kana: "（ダイ）", ja: "死ぬ", mistakes: 0, history: [] },
+            { id: 652, en: "feed", kana: "（フィード）", ja: "えさをやる", mistakes: 0, history: [] },
+            { id: 653, en: "concentrate", kana: "（カンセントレイト）", ja: "集中する", mistakes: 0, history: [] },
+            { id: 654, en: "relax", kana: "（リラックス）", ja: "くつろぐ", mistakes: 0, history: [] },
+            { id: 655, en: "fly", kana: "（フライ）", ja: "飛ぶ", mistakes: 0, history: [] },
+            { id: 656, en: "fix", kana: "（フィックス）", ja: "修理する", mistakes: 0, history: [] },
+            { id: 657, en: "borrow", kana: "（バロウ）", ja: "借りる", mistakes: 0, history: [] },
+            { id: 658, en: "lend", kana: "（レンド）", ja: "貸す", mistakes: 0, history: [] },
+            { id: 659, en: "return", kana: "（リターン）", ja: "戻る・返す", mistakes: 0, history: [] },
+            { id: 660, en: "arrive", kana: "（アライヴ）", ja: "到着する", mistakes: 0, history: [] },
+            { id: 661, en: "miss", kana: "（ミス）", ja: "逃す・恋しく思う", mistakes: 0, history: [] },
+            { id: 662, en: "notice", kana: "（ノウティス）", ja: "気づく", mistakes: 0, history: [] },
+            { id: 663, en: "consider", kana: "（カンスィダー）", ja: "よく考える", mistakes: 0, history: [] },
+            { id: 664, en: "allow", kana: "（アラウ）", ja: "許す", mistakes: 0, history: [] },
+            { id: 665, en: "hurry", kana: "（ハリー）", ja: "急ぐ", mistakes: 0, history: [] },
+            { id: 666, en: "taste", kana: "（テイスト）", ja: "味がする；味", mistakes: 0, history: [] },
+            { id: 667, en: "catch", kana: "（キャッチ）", ja: "捕まえる", mistakes: 0, history: [] },
+            { id: 668, en: "pass", kana: "（パス）", ja: "通過する・手渡す", mistakes: 0, history: [] },
+            { id: 669, en: "fill", kana: "（フィル）", ja: "満たす", mistakes: 0, history: [] },
+            { id: 670, en: "raise", kana: "（レイズ）", ja: "上げる・育てる", mistakes: 0, history: [] },
+            { id: 671, en: "rise", kana: "（ライズ）", ja: "上がる・昇る", mistakes: 0, history: [] },
+            { id: 672, en: "offer", kana: "（オファー）", ja: "申し出る・提供する", mistakes: 0, history: [] },
+            { id: 673, en: "provide", kana: "（プロヴァイド）", ja: "供給する", mistakes: 0, history: [] },
+            { id: 674, en: "order", kana: "（オーダー）", ja: "注文する；注文", mistakes: 0, history: [] },
+            { id: 675, en: "reply", kana: "（リプライ）", ja: "返事をする", mistakes: 0, history: [] },
+            { id: 676, en: "respect", kana: "（リスペクト）", ja: "尊敬する", mistakes: 0, history: [] },
+            { id: 677, en: "laugh", kana: "（ラフ）", ja: "笑う", mistakes: 0, history: [] },
+            { id: 678, en: "cry", kana: "（クライ）", ja: "泣く・叫ぶ", mistakes: 0, history: [] },
+            { id: 679, en: "push", kana: "（プッシュ）", ja: "押す", mistakes: 0, history: [] },
+            { id: 680, en: "pull", kana: "（プル）", ja: "引く", mistakes: 0, history: [] },
+            { id: 681, en: "draw", kana: "（ドロー）", ja: "（線で）描く", mistakes: 0, history: [] },
+            { id: 682, en: "search", kana: "（サーチ）", ja: "探す・検索する", mistakes: 0, history: [] },
+            { id: 683, en: "cost", kana: "（コスト）", ja: "（費用が）かかる", mistakes: 0, history: [] },
+            { id: 684, en: "describe", kana: "（ディスクライブ）", ja: "描写する・説明する", mistakes: 0, history: [] },
+            { id: 685, en: "report", kana: "（リポート）", ja: "報告する；報告", mistakes: 0, history: [] },
+            { id: 686, en: "invent", kana: "（インヴェント）", ja: "発明する", mistakes: 0, history: [] },
+            { id: 687, en: "survive", kana: "（サヴァイヴ）", ja: "生き残る", mistakes: 0, history: [] },
+            { id: 688, en: "burn", kana: "（バーン）", ja: "燃やす・燃える", mistakes: 0, history: [] },
+            { id: 689, en: "hurt", kana: "（ハート）", ja: "傷つける・痛む", mistakes: 0, history: [] },
+            { id: 690, en: "lie", kana: "（ライ）", ja: "横たわる・うそをつく", mistakes: 0, history: [] },
+            { id: 691, en: "own", kana: "（オウン）", ja: "自分自身の", mistakes: 0, history: [] },
+            { id: 692, en: "high", kana: "（ハイ）", ja: "高い", mistakes: 0, history: [] },
+            { id: 693, en: "young", kana: "（ヤング）", ja: "若い", mistakes: 0, history: [] },
+            { id: 694, en: "large", kana: "（ラージ）", ja: "大きい・広い", mistakes: 0, history: [] },
+            { id: 695, en: "little", kana: "（リトル）", ja: "小さい・少し", mistakes: 0, history: [] },
+            { id: 696, en: "sad", kana: "（サッド）", ja: "悲しい", mistakes: 0, history: [] },
+            { id: 697, en: "busy", kana: "（ビズィ）", ja: "忙しい", mistakes: 0, history: [] },
+            { id: 698, en: "amazing", kana: "（アメイズィング）", ja: "驚くほどすばらしい", mistakes: 0, history: [] },
+            { id: 699, en: "helpful", kana: "（ヘルプフル）", ja: "役に立つ", mistakes: 0, history: [] },
+            { id: 700, en: "electric", kana: "（イレクトリック）", ja: "電気の", mistakes: 0, history: [] },
+            { id: 701, en: "strong", kana: "（ストロング）", ja: "強い", mistakes: 0, history: [] },
+            { id: 702, en: "weak", kana: "（ウィーク）", ja: "弱い", mistakes: 0, history: [] },
+            { id: 703, en: "brave", kana: "（ブレイヴ）", ja: "勇敢な", mistakes: 0, history: [] },
+            { id: 704, en: "empty", kana: "（エンプティ）", ja: "空の", mistakes: 0, history: [] },
+            { id: 705, en: "wild", kana: "（ワイルド）", ja: "野生の", mistakes: 0, history: [] },
+            { id: 706, en: "poor", kana: "（プア）", ja: "貧しい・かわいそうな", mistakes: 0, history: [] },
+            { id: 707, en: "rich", kana: "（リッチ）", ja: "裕福な・豊かな", mistakes: 0, history: [] },
+            { id: 708, en: "main", kana: "（メイン）", ja: "主な", mistakes: 0, history: [] },
+            { id: 709, en: "ready", kana: "（レディ）", ja: "準備ができた", mistakes: 0, history: [] },
+            { id: 710, en: "free", kana: "（フリー）", ja: "自由な・無料の・ひまな", mistakes: 0, history: [] },
+            { id: 711, en: "quiet", kana: "（クワイエット）", ja: "静かな", mistakes: 0, history: [] },
+            { id: 712, en: "true", kana: "（トゥルー）", ja: "本当の", mistakes: 0, history: [] },
+            { id: 713, en: "real", kana: "（リアル）", ja: "本物の・現実の", mistakes: 0, history: [] },
+            { id: 714, en: "whole", kana: "（ホウル）", ja: "全体の", mistakes: 0, history: [] },
+            { id: 715, en: "fresh", kana: "（フレッシュ）", ja: "新鮮な", mistakes: 0, history: [] },
+            { id: 716, en: "warm", kana: "（ウォーム）", ja: "暖かい", mistakes: 0, history: [] },
+            { id: 717, en: "dark", kana: "（ダーク）", ja: "暗い", mistakes: 0, history: [] },
+            { id: 718, en: "deep", kana: "（ディープ）", ja: "深い", mistakes: 0, history: [] },
+            { id: 719, en: "low", kana: "（ロウ）", ja: "低い", mistakes: 0, history: [] },
+            { id: 720, en: "far", kana: "（ファー）", ja: "遠い；遠くに", mistakes: 0, history: [] },
+            { id: 721, en: "close", kana: "（クロウス）", ja: "近い・親しい", mistakes: 0, history: [] },
+            { id: 722, en: "friendly", kana: "（フレンドリー）", ja: "親しみやすい", mistakes: 0, history: [] },
+            { id: 723, en: "lucky", kana: "（ラッキー）", ja: "幸運な", mistakes: 0, history: [] },
+            { id: 724, en: "worried", kana: "（ワリード）", ja: "心配して", mistakes: 0, history: [] },
+            { id: 725, en: "nervous", kana: "（ナーヴァス）", ja: "緊張して", mistakes: 0, history: [] },
+            { id: 726, en: "angry", kana: "（アングリー）", ja: "怒った", mistakes: 0, history: [] },
+            { id: 727, en: "lonely", kana: "（ロウンリー）", ja: "さびしい", mistakes: 0, history: [] },
+            { id: 728, en: "hungry", kana: "（ハングリー）", ja: "空腹の", mistakes: 0, history: [] },
+            { id: 729, en: "social", kana: "（ソウシャル）", ja: "社会の", mistakes: 0, history: [] },
+            { id: 730, en: "recent", kana: "（リースント）", ja: "最近の", mistakes: 0, history: [] },
+            { id: 731, en: "past", kana: "（パスト）", ja: "過去の；過去", mistakes: 0, history: [] },
+            { id: 732, en: "basic", kana: "（ベイシック）", ja: "基本的な", mistakes: 0, history: [] },
+            { id: 733, en: "original", kana: "（オリジナル）", ja: "元の・独創的な", mistakes: 0, history: [] },
+            { id: 734, en: "clear", kana: "（クリア）", ja: "はっきりした・澄んだ", mistakes: 0, history: [] },
+            { id: 735, en: "correct", kana: "（コレクト）", ja: "正しい", mistakes: 0, history: [] },
+            { id: 736, en: "wrong", kana: "（ローング）", ja: "間違った・具合が悪い", mistakes: 0, history: [] },
+            { id: 737, en: "alone", kana: "（アロウン）", ja: "ひとりで", mistakes: 0, history: [] },
+            { id: 738, en: "alive", kana: "（アライヴ）", ja: "生きている", mistakes: 0, history: [] },
+            { id: 739, en: "fun", kana: "（ファン）", ja: "楽しみ；楽しい", mistakes: 0, history: [] },
+            { id: 740, en: "also", kana: "（オールソウ）", ja: "〜もまた", mistakes: 0, history: [] },
+            { id: 741, en: "than", kana: "（ザン）", ja: "〜よりも", mistakes: 0, history: [] },
+            { id: 742, en: "if", kana: "（イフ）", ja: "もし〜なら・〜かどうか", mistakes: 0, history: [] },
+            { id: 743, en: "because", kana: "（ビコーズ）", ja: "なぜなら〜だから", mistakes: 0, history: [] },
+            { id: 744, en: "while", kana: "（ワイル）", ja: "〜する間に・〜の一方で", mistakes: 0, history: [] },
+            { id: 745, en: "during", kana: "（デュアリング）", ja: "〜の間（ずっと）", mistakes: 0, history: [] },
+            { id: 746, en: "since", kana: "（スィンス）", ja: "〜以来・〜なので", mistakes: 0, history: [] },
+            { id: 747, en: "until", kana: "（アンティル）", ja: "〜まで（ずっと）", mistakes: 0, history: [] },
+            { id: 748, en: "through", kana: "（スルー）", ja: "〜を通って・〜を通じて", mistakes: 0, history: [] },
+            { id: 749, en: "between", kana: "（ビトウィーン）", ja: "（2つの）間に", mistakes: 0, history: [] },
+            { id: 750, en: "among", kana: "（アマング）", ja: "（3つ以上の）間で", mistakes: 0, history: [] },
+            { id: 751, en: "without", kana: "（ウィザウト）", ja: "〜なしで", mistakes: 0, history: [] },
+            { id: 752, en: "against", kana: "（アゲンスト）", ja: "〜に反対して", mistakes: 0, history: [] },
+            { id: 753, en: "across", kana: "（アクロス）", ja: "〜を横切って", mistakes: 0, history: [] },
+            { id: 754, en: "along", kana: "（アロング）", ja: "〜に沿って", mistakes: 0, history: [] },
+            { id: 755, en: "behind", kana: "（ビハインド）", ja: "〜の後ろに", mistakes: 0, history: [] },
+            { id: 756, en: "almost", kana: "（オールモウスト）", ja: "ほとんど", mistakes: 0, history: [] },
+            { id: 757, en: "already", kana: "（オールレディ）", ja: "すでに", mistakes: 0, history: [] },
+            { id: 758, en: "still", kana: "（スティル）", ja: "まだ・それでも", mistakes: 0, history: [] },
+            { id: 759, en: "yet", kana: "（イェット）", ja: "（否定文）まだ・（疑問文）もう", mistakes: 0, history: [] },
+            { id: 760, en: "later", kana: "（レイター）", ja: "後で", mistakes: 0, history: [] },
+            { id: 761, en: "maybe", kana: "（メイビー）", ja: "たぶん", mistakes: 0, history: [] },
+            { id: 762, en: "perhaps", kana: "（パーハップス）", ja: "もしかすると", mistakes: 0, history: [] },
+            { id: 763, en: "ever", kana: "（エヴァー）", ja: "今までに", mistakes: 0, history: [] },
+            { id: 764, en: "once", kana: "（ワンス）", ja: "一度・かつて", mistakes: 0, history: [] },
+            { id: 765, en: "quickly", kana: "（クウィックリー）", ja: "すばやく", mistakes: 0, history: [] },
+            { id: 766, en: "sometimes", kana: "（サムタイムズ）", ja: "ときどき", mistakes: 0, history: [] },
+            { id: 767, en: "someday", kana: "（サムデイ）", ja: "（未来の）いつか", mistakes: 0, history: [] },
+            { id: 768, en: "else", kana: "（エルス）", ja: "ほかに", mistakes: 0, history: [] },
+            { id: 769, en: "both", kana: "（ボウス）", ja: "両方（の）", mistakes: 0, history: [] },
+            { id: 770, en: "either", kana: "（イーザー）", ja: "どちらか（の）", mistakes: 0, history: [] },
+            { id: 771, en: "another", kana: "（アナザー）", ja: "もう1つの・別の", mistakes: 0, history: [] },
+            { id: 772, en: "few", kana: "（フュー）", ja: "少数の", mistakes: 0, history: [] },
+            { id: 773, en: "such", kana: "（サッチ）", ja: "そのような", mistakes: 0, history: [] },
+            { id: 774, en: "someone", kana: "（サムワン）", ja: "誰か", mistakes: 0, history: [] },
+            { id: 775, en: "everyone", kana: "（エヴリワン）", ja: "みんな", mistakes: 0, history: [] },
+            { id: 776, en: "nothing", kana: "（ナッスィング）", ja: "何も〜ない", mistakes: 0, history: [] },
+            { id: 777, en: "should", kana: "（シュッド）", ja: "〜すべきだ", mistakes: 0, history: [] },
+            { id: 778, en: "must", kana: "（マスト）", ja: "〜しなければならない", mistakes: 0, history: [] },
+            { id: 779, en: "might", kana: "（マイト）", ja: "〜かもしれない", mistakes: 0, history: [] },
+            { id: 780, en: "abroad", kana: "（アブロード）", ja: "外国へ・外国で", mistakes: 0, history: [] },
+            { id: 781, en: "outside", kana: "（アウトサイド）", ja: "外で・外側", mistakes: 0, history: [] },
+            { id: 782, en: "recently", kana: "（リースントリー）", ja: "最近", mistakes: 0, history: [] },
+            { id: 783, en: "quite", kana: "（クワイト）", ja: "かなり・まったく", mistakes: 0, history: [] },
+            { id: 784, en: "carefully", kana: "（ケアフリー）", ja: "注意深く", mistakes: 0, history: [] },
+            { id: 785, en: "anymore", kana: "（エニモア）", ja: "（否定文で）もはや", mistakes: 0, history: [] },
+            { id: 786, en: "be going to", kana: "（ビー ゴウイング トゥ）", ja: "〜するつもりだ", mistakes: 0, history: [] },
+            { id: 787, en: "have to", kana: "（ハフ トゥ）", ja: "〜しなければならない", mistakes: 0, history: [] },
+            { id: 788, en: "don't have to", kana: "（ドウント ハフ トゥ）", ja: "〜する必要はない", mistakes: 0, history: [] },
+            { id: 789, en: "would like to", kana: "（ウッド ライク トゥ）", ja: "〜したい（ていねい）", mistakes: 0, history: [] },
+            { id: 790, en: "used to", kana: "（ユースト トゥ）", ja: "以前はよく〜した", mistakes: 0, history: [] },
+            { id: 791, en: "be surprised at", kana: "（ビー サプライズド アット）", ja: "〜に驚く", mistakes: 0, history: [] },
+            { id: 792, en: "be famous for", kana: "（ビー フェイマス フォー）", ja: "〜で有名だ", mistakes: 0, history: [] },
+            { id: 793, en: "be different from", kana: "（ビー ディファレント フラム）", ja: "〜と異なる", mistakes: 0, history: [] },
+            { id: 794, en: "be happy to", kana: "（ビー ハピー トゥ）", ja: "喜んで〜する", mistakes: 0, history: [] },
+            { id: 795, en: "be ready for", kana: "（ビー レディ フォー）", ja: "〜の準備ができている", mistakes: 0, history: [] },
+            { id: 796, en: "be late for", kana: "（ビー レイト フォー）", ja: "〜に遅れる", mistakes: 0, history: [] },
+            { id: 797, en: "be kind to", kana: "（ビー カインド トゥ）", ja: "〜に親切だ", mistakes: 0, history: [] },
+            { id: 798, en: "be known as", kana: "（ビー ノウン アズ）", ja: "〜として知られている", mistakes: 0, history: [] },
+            { id: 799, en: "be filled with", kana: "（ビー フィルド ウィズ）", ja: "〜でいっぱいだ", mistakes: 0, history: [] },
+            { id: 800, en: "be excited about", kana: "（ビー イクサイティド アバウト）", ja: "〜にわくわくする", mistakes: 0, history: [] },
+            { id: 801, en: "be worried about", kana: "（ビー ワリード アバウト）", ja: "〜を心配している", mistakes: 0, history: [] },
+            { id: 802, en: "be similar to", kana: "（ビー スィミラー トゥ）", ja: "〜に似ている", mistakes: 0, history: [] },
+            { id: 803, en: "be good for", kana: "（ビー グッド フォー）", ja: "〜に良い", mistakes: 0, history: [] },
+            { id: 804, en: "be busy with", kana: "（ビー ビズィ ウィズ）", ja: "〜で忙しい", mistakes: 0, history: [] },
+            { id: 805, en: "one of the", kana: "（ワン アヴ ザ）", ja: "〜のうちの1つ（1人）", mistakes: 0, history: [] },
+            { id: 806, en: "the number of", kana: "（ザ ナンバー アヴ）", ja: "〜の数", mistakes: 0, history: [] },
+            { id: 807, en: "a number of", kana: "（ア ナンバー アヴ）", ja: "たくさんの", mistakes: 0, history: [] },
+            { id: 808, en: "the amount of", kana: "（ジ アマウント アヴ）", ja: "〜の量", mistakes: 0, history: [] },
+            { id: 809, en: "a few", kana: "（ア フュー）", ja: "少しの（数えられる）", mistakes: 0, history: [] },
+            { id: 810, en: "a little", kana: "（ア リトル）", ja: "少しの（数えられない）", mistakes: 0, history: [] },
+            { id: 811, en: "a kind of", kana: "（ア カインド アヴ）", ja: "一種の", mistakes: 0, history: [] },
+            { id: 812, en: "a piece of", kana: "（ア ピース アヴ）", ja: "1つの・1枚の", mistakes: 0, history: [] },
+            { id: 813, en: "some people say that", kana: "（サム ピープル セイ ザット）", ja: "〜と言う人もいる", mistakes: 0, history: [] },
+            { id: 814, en: "around the world", kana: "（アラウンド ザ ワールド）", ja: "世界中で", mistakes: 0, history: [] },
+            { id: 815, en: "each other", kana: "（イーチ アザー）", ja: "お互い", mistakes: 0, history: [] },
+            { id: 816, en: "for the first time", kana: "（フォー ザ ファースト タイム）", ja: "初めて", mistakes: 0, history: [] },
+            { id: 817, en: "for a long time", kana: "（フォー ア ロング タイム）", ja: "長い間", mistakes: 0, history: [] },
+            { id: 818, en: "for a while", kana: "（フォー ア ワイル）", ja: "しばらくの間", mistakes: 0, history: [] },
+            { id: 819, en: "at that time", kana: "（アット ザット タイム）", ja: "その時", mistakes: 0, history: [] },
+            { id: 820, en: "at once", kana: "（アット ワンス）", ja: "すぐに", mistakes: 0, history: [] },
+            { id: 821, en: "at least", kana: "（アット リースト）", ja: "少なくとも", mistakes: 0, history: [] },
+            { id: 822, en: "in the future", kana: "（イン ザ フューチャー）", ja: "将来", mistakes: 0, history: [] },
+            { id: 823, en: "in the past", kana: "（イン ザ パスト）", ja: "過去に", mistakes: 0, history: [] },
+            { id: 824, en: "in fact", kana: "（イン ファクト）", ja: "実際は", mistakes: 0, history: [] },
+            { id: 825, en: "in the end", kana: "（イン ジ エンド）", ja: "最後には", mistakes: 0, history: [] },
+            { id: 826, en: "on time", kana: "（オン タイム）", ja: "時間通りに", mistakes: 0, history: [] },
+            { id: 827, en: "on the other hand", kana: "（オン ジ アザー ハンド）", ja: "一方で", mistakes: 0, history: [] },
+            { id: 828, en: "on the way to", kana: "（オン ザ ウェイ トゥ）", ja: "〜へ行く途中で", mistakes: 0, history: [] },
+            { id: 829, en: "by myself", kana: "（バイ マイセルフ）", ja: "ひとりで・自分で", mistakes: 0, history: [] },
+            { id: 830, en: "these days", kana: "（ズィーズ デイズ）", ja: "最近", mistakes: 0, history: [] },
+            { id: 831, en: "one day", kana: "（ワン デイ）", ja: "（過去の）ある日", mistakes: 0, history: [] },
+            { id: 832, en: "the other day", kana: "（ジ アザー デイ）", ja: "先日", mistakes: 0, history: [] },
+            { id: 833, en: "next to", kana: "（ネクスト トゥ）", ja: "〜の隣に", mistakes: 0, history: [] },
+            { id: 834, en: "far from", kana: "（ファー フラム）", ja: "〜から遠い", mistakes: 0, history: [] },
+            { id: 835, en: "thanks to", kana: "（サンクス トゥ）", ja: "〜のおかげで", mistakes: 0, history: [] },
+            { id: 836, en: "according to", kana: "（アコーディング トゥ）", ja: "〜によると", mistakes: 0, history: [] },
+            { id: 837, en: "as soon as", kana: "（アズ スーン アズ）", ja: "〜するとすぐに", mistakes: 0, history: [] },
+            { id: 838, en: "as ~ as possible", kana: "（アズ アズ パスィブル）", ja: "できるだけ〜", mistakes: 0, history: [] },
+            { id: 839, en: "not only A but also B", kana: "（ナット オウンリー バット オールソウ）", ja: "AだけでなくBも", mistakes: 0, history: [] },
+            { id: 840, en: "both A and B", kana: "（ボウス アンド）", ja: "AとBの両方", mistakes: 0, history: [] },
+            { id: 841, en: "either A or B", kana: "（イーザー オア）", ja: "AかBのどちらか", mistakes: 0, history: [] },
+            { id: 842, en: "so ~ that ...", kana: "（ソウ ザット）", ja: "とても〜なので…", mistakes: 0, history: [] },
+            { id: 843, en: "too ~ to ...", kana: "（トゥー トゥ）", ja: "〜すぎて…できない", mistakes: 0, history: [] },
+            { id: 844, en: "not ~ at all", kana: "（ナット アット オール）", ja: "まったく〜ない", mistakes: 0, history: [] },
+            { id: 845, en: "no longer", kana: "（ノウ ロンガー）", ja: "もはや〜ない", mistakes: 0, history: [] },
+            { id: 846, en: "try to", kana: "（トライ トゥ）", ja: "〜しようとする", mistakes: 0, history: [] },
+            { id: 847, en: "need to", kana: "（ニード トゥ）", ja: "〜する必要がある", mistakes: 0, history: [] },
+            { id: 848, en: "decide to", kana: "（ディサイド トゥ）", ja: "〜することに決める", mistakes: 0, history: [] },
+            { id: 849, en: "stop ~ing", kana: "（ストップ）", ja: "〜するのをやめる", mistakes: 0, history: [] },
+            { id: 850, en: "finish ~ing", kana: "（フィニッシュ）", ja: "〜し終える", mistakes: 0, history: [] },
+            { id: 851, en: "keep ~ing", kana: "（キープ）", ja: "〜し続ける", mistakes: 0, history: [] },
+            { id: 852, en: "help A with B", kana: "（ヘルプ ウィズ）", ja: "AのBを手伝う", mistakes: 0, history: [] },
+            { id: 853, en: "ask A to B", kana: "（アスク トゥ）", ja: "AにBするよう頼む", mistakes: 0, history: [] },
+            { id: 854, en: "tell A to B", kana: "（テル トゥ）", ja: "AにBするよう言う", mistakes: 0, history: [] },
+            { id: 855, en: "want A to B", kana: "（ウォント トゥ）", ja: "AにBしてほしい", mistakes: 0, history: [] },
+            { id: 856, en: "how to", kana: "（ハウ トゥ）", ja: "〜の仕方", mistakes: 0, history: [] },
+            { id: 857, en: "what to", kana: "（ワット トゥ）", ja: "何を〜すべきか", mistakes: 0, history: [] },
+            { id: 858, en: "It takes ~ to ...", kana: "（イット テイクス トゥ）", ja: "…するのに〜（時間）かかる", mistakes: 0, history: [] },
+            { id: 859, en: "thank you for", kana: "（サンキュー フォー）", ja: "〜をありがとう", mistakes: 0, history: [] },
+            { id: 860, en: "listen to", kana: "（リスン トゥ）", ja: "〜を聞く", mistakes: 0, history: [] },
+            { id: 861, en: "wait for", kana: "（ウェイト フォー）", ja: "〜を待つ", mistakes: 0, history: [] },
+            { id: 862, en: "look after", kana: "（ルック アフター）", ja: "〜の世話をする", mistakes: 0, history: [] },
+            { id: 863, en: "look up", kana: "（ルック アップ）", ja: "（辞書などで）調べる", mistakes: 0, history: [] },
+            { id: 864, en: "put on", kana: "（プット オン）", ja: "〜を着る", mistakes: 0, history: [] },
+            { id: 865, en: "take off", kana: "（テイク オフ）", ja: "〜を脱ぐ・離陸する", mistakes: 0, history: [] },
+            { id: 866, en: "turn on", kana: "（ターン オン）", ja: "（電気などを）つける", mistakes: 0, history: [] },
+            { id: 867, en: "turn off", kana: "（ターン オフ）", ja: "（電気などを）消す", mistakes: 0, history: [] },
+            { id: 868, en: "wake up", kana: "（ウェイク アップ）", ja: "目を覚ます", mistakes: 0, history: [] },
+            { id: 869, en: "come back", kana: "（カム バック）", ja: "戻ってくる", mistakes: 0, history: [] },
+            { id: 870, en: "go out", kana: "（ゴウ アウト）", ja: "外出する", mistakes: 0, history: [] },
+            { id: 871, en: "come from", kana: "（カム フラム）", ja: "〜の出身である・〜から来る", mistakes: 0, history: [] },
+            { id: 872, en: "get to", kana: "（ゲット トゥ）", ja: "〜に到着する", mistakes: 0, history: [] },
+            { id: 873, en: "have a good time", kana: "（ハヴ ア グッド タイム）", ja: "楽しい時を過ごす", mistakes: 0, history: [] },
+            { id: 874, en: "take a picture", kana: "（テイク ア ピクチャー）", ja: "写真を撮る", mistakes: 0, history: [] },
+            { id: 875, en: "make a mistake", kana: "（メイク ア ミステイク）", ja: "間違える", mistakes: 0, history: [] },
+            { id: 876, en: "give off", kana: "（ギヴ オフ）", ja: "（ガス・熱などを）出す", mistakes: 0, history: [] },
+            { id: 877, en: "come up with", kana: "（カム アップ ウィズ）", ja: "〜を思いつく", mistakes: 0, history: [] },
+            { id: 878, en: "throw away", kana: "（スロウ アウェイ）", ja: "〜を捨てる", mistakes: 0, history: [] },
+            { id: 879, en: "cut down", kana: "（カット ダウン）", ja: "〜を切り倒す", mistakes: 0, history: [] },
+            { id: 880, en: "be held", kana: "（ビー ヘルド）", ja: "開催される", mistakes: 0, history: [] },
+            { id: 881, en: "Why don't you ~?", kana: "（ワイ ドウント ユー）", ja: "〜してはどうですか", mistakes: 0, history: [] },
+            { id: 882, en: "Shall we ~?", kana: "（シャル ウィー）", ja: "（一緒に）〜しましょうか", mistakes: 0, history: [] },
+            { id: 883, en: "Could you ~?", kana: "（クッド ユー）", ja: "〜していただけますか", mistakes: 0, history: [] },
+            { id: 884, en: "Have you ever ~?", kana: "（ハヴ ユー エヴァー）", ja: "今までに〜したことがありますか", mistakes: 0, history: [] }
         ];
 
         let wordData = [...initialWordList];
@@ -675,11 +1083,99 @@
         let currentRound = 1;
         let listFilter = 'review'; // 'review' (要復習のみ) or 'all' (累計すべて)
 
+        // 第15周完了後（第16周目）から「卒業357問除外＋新400問＝527問」へ自動移行
+        const TRANSITION_ROUND = 16;
+        const GRADUATED_IDS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 86, 87, 88, 90, 91, 92, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 105, 106, 107, 109, 110, 112, 113, 114, 115, 117, 118, 121, 122, 123, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 241, 243, 244, 245, 246, 247, 248, 249, 250, 252, 253, 254, 255, 258, 259, 260, 261, 262, 263, 265, 266, 267, 268, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 293, 294, 295, 296, 297, 298, 300, 304, 305, 306, 310, 313, 314, 315, 318, 320, 321, 324, 325, 326, 330, 332, 335, 341, 343, 345, 355, 358, 360, 363, 364, 365, 366, 367, 368, 369, 372, 373, 374, 377, 378, 379, 380, 381, 385, 386, 387, 389, 391, 392, 393, 395, 396, 397, 400, 401, 402, 403, 405, 409, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 430, 431, 435, 438, 440, 441, 443, 445, 450, 451, 453, 465, 466, 471, 472, 473, 475, 477, 478, 479, 480, 482, 484]);
+
         let isFlipped = false;
         let currentSort = { key: 'mistakes', order: 'desc' };
         let unsubscribe = null;
         let syncCode = localStorage.getItem('kouki_flashcards_sync_code') || localStorage.getItem('flashcards_sync_code') || 'kouki0827';
-        let isSyncing = false; 
+        let isSyncing = false;
+        let includeGraduated = localStorage.getItem('koki_include_graduated_' + syncCode) === 'true';
+
+        // 現在の周回・モードに応じた出題対象インデックス一覧を取得
+        function getActiveIndices() {
+            const indices = [];
+            if (currentRound < TRANSITION_ROUND) {
+                // 第15周目までは既存484問のみを出題（現在進行中の周回を維持）
+                wordData.forEach((w, i) => {
+                    if (w.id <= 484) indices.push(i);
+                });
+            } else if (includeGraduated) {
+                // ラスト1週間用：卒業357問も含めた全884問
+                wordData.forEach((w, i) => indices.push(i));
+            } else {
+                // 第16周目以降（通常）：卒業357問を除いた527問（既存苦手127＋新規400）
+                wordData.forEach((w, i) => {
+                    if (!GRADUATED_IDS.has(w.id)) indices.push(i);
+                });
+            }
+            return indices;
+        }
+
+        function isOrderValidForActive(indices) {
+            if (!Array.isArray(indices)) return false;
+            const active = getActiveIndices();
+            if (indices.length !== active.length) return false;
+            const activeSet = new Set(active);
+            for (let i = 0; i < indices.length; i++) {
+                if (!activeSet.has(indices[i])) return false;
+            }
+            return true;
+        }
+
+        function updateHeaderTitle() {
+            const titleEl = document.getElementById('app-main-title');
+            const noteEl = document.getElementById('phase-status-note');
+            const toggleWrap = document.getElementById('graduated-toggle-wrap');
+            const toggleBtn = document.getElementById('graduated-toggle-btn');
+
+            if (currentRound < TRANSITION_ROUND) {
+                if (titleEl) titleEl.textContent = '高校受験対策 英単語帳 (484問)';
+                if (noteEl) {
+                    noteEl.textContent = '※ この周回が終わると次周（第16周）から【入試直前527問】に自動切替します';
+                    noteEl.classList.remove('hidden');
+                }
+                if (toggleWrap) toggleWrap.classList.add('hidden');
+            } else if (includeGraduated) {
+                if (titleEl) titleEl.textContent = '高校受験対策 英単語帳 (全884問・総仕上げ)';
+                if (noteEl) {
+                    noteEl.textContent = '🔥 卒業357問を含む全884問を出題中（ラストスパート用）';
+                    noteEl.classList.remove('hidden');
+                }
+                if (toggleWrap) toggleWrap.classList.remove('hidden');
+                if (toggleBtn) toggleBtn.textContent = '🎯 入試直前527問に戻す（卒業357問を除外）';
+            } else {
+                if (titleEl) titleEl.textContent = '高校受験対策 英単語帳 (入試直前527問)';
+                if (noteEl) {
+                    noteEl.textContent = '🎯 苦手127問＋千葉県過去問厳選400問を出題中（卒業357問は保管済）';
+                    noteEl.classList.remove('hidden');
+                }
+                if (toggleWrap) toggleWrap.classList.remove('hidden');
+                if (toggleBtn) toggleBtn.textContent = '🎓 ラスト1週間用：全884問に切替（卒業357問も含める）';
+            }
+        }
+
+        window.toggleGraduatedMode = function() {
+            if (currentRound < TRANSITION_ROUND) return;
+            const nextState = !includeGraduated;
+            const msg = nextState
+                ? '卒業した357問も復活させ、【全884問】を出題対象に切り替えますか？\n（ラスト1週間の総仕上げ用です。これまでの履歴はすべて維持されます）'
+                : '卒業した357問を除外し、【入試直前527問】に戻しますか？\n（これまでの履歴はすべて維持されます）';
+            const btnLabel = nextState ? '全884問に切り替える' : '直前527問に戻す';
+            showModal('confirm', msg, btnLabel, async () => {
+                includeGraduated = nextState;
+                try { localStorage.setItem('koki_include_graduated_' + syncCode, includeGraduated ? 'true' : 'false'); } catch(e) {}
+                closeModal();
+                updateHeaderTitle();
+                initShuffle('all');
+                learningMode = 'all';
+                updateModeUI();
+                showCard();
+                await saveCloudData();
+            }, 'キャンセル', closeModal);
+        };
 
         // 最新の回答判定を取得（'〇' | '×' | null）
         function getWordLatestResult(word) {
@@ -714,6 +1210,7 @@
                 localStorage.setItem('koki_current_round_' + syncCode, currentRound.toString());
                 const roundEl = document.getElementById('round-number-display');
                 if (roundEl) roundEl.textContent = currentRound;
+                updateHeaderTitle();
             } catch(e) {}
         }
 
@@ -853,13 +1350,19 @@
                         updateReviewBadge();
                     }
 
-                    if (data.orderStates && data.orderStates.all && data.orderStates.all.indices && data.orderStates.all.indices.length === wordData.length) {
+                    if (typeof data.includeGraduated === 'boolean') {
+                        includeGraduated = data.includeGraduated;
+                        try { localStorage.setItem('koki_include_graduated_' + syncCode, includeGraduated ? 'true' : 'false'); } catch(e) {}
+                    }
+                    updateHeaderTitle();
+
+                    if (data.orderStates && data.orderStates.all && isOrderValidForActive(data.orderStates.all.indices)) {
                         orderStates = data.orderStates;
-                    } else if (data.orderState && data.orderState.shuffledIndices) {
+                    } else if (data.orderState && isOrderValidForActive(data.orderState.shuffledIndices)) {
                         orderStates.all.indices = data.orderState.shuffledIndices;
                         orderStates.all.currentIndex = data.orderState.currentOrderIndex || 0;
                     } else {
-                        if (orderStates.all.indices.length === 0) initShuffle('all');
+                        if (!isOrderValidForActive(orderStates.all.indices)) initShuffle('all');
                     }
                     
                     if (learningMode === 'review' && getReviewWords().length === 0) {
@@ -897,7 +1400,7 @@
             const syncDocRef = doc(db, 'flashcard_progress_kouki', syncCode);
             
             try {
-                await setDoc(syncDocRef, { progress, orderStates, currentRound, updatedAt: new Date().toISOString() }, { merge: true });
+                await setDoc(syncDocRef, { progress, orderStates, currentRound, includeGraduated, updatedAt: new Date().toISOString() }, { merge: true });
             } catch (err) {
                 console.warn("Failed to save to cloud:", err);
             }
@@ -943,35 +1446,8 @@
         function initShuffle(mode) {
             let indices = [];
             if (mode === 'all') {
-                const unattempted = [];
-                const attempted = [];
-                wordData.forEach((w, i) => {
-                    if (!w.history || w.history.length === 0) {
-                        unattempted.push(i);
-                    } else {
-                        attempted.push(i);
-                    }
-                });
-
-                // まだ一度も解いていない単語があり、かつ一部解答済みがある場合（新単語追加時や途中進捗時）
-                if (unattempted.length > 0 && attempted.length > 0) {
-                    for (let i = attempted.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [attempted[i], attempted[j]] = [attempted[j], attempted[i]];
-                    }
-                    for (let i = unattempted.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [unattempted[i], unattempted[j]] = [unattempted[j], unattempted[i]];
-                    }
-                    indices = [...attempted, ...unattempted];
-                    orderStates[mode].indices = indices;
-                    orderStates[mode].currentIndex = attempted.length;
-                    updateReviewBadge();
-                    return;
-                }
-
-                // 全問未解答、または全問解答済みの場合は全問均等シャッフル
-                indices = Array.from({ length: wordData.length }, (_, i) => i);
+                // 現在の周回・モードに応じた出題対象（第15周まで484問 / 第16周から527問 / 全問モード884問）を均等シャッフル
+                indices = getActiveIndices();
                 for (let i = indices.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [indices[i], indices[j]] = [indices[j], indices[i]];
@@ -1098,7 +1574,7 @@
 
             if (mistakeCount === 0) {
                 showModal('round_perfect',
-                    `🎉✨ 第${current}周目 パーフェクト達成！！ ✨🎉\n\n全${wordData.length}問すべて正解しました！\n素晴らしい実力です！`,
+                    `🎉✨ 第${current}周目 パーフェクト達成！！ ✨🎉\n\n全${getActiveIndices().length}問すべて正解しました！\n素晴らしい実力です！`,
                     `第${next}周へ進む`,
                     async () => {
                         await moveToNextRound();
@@ -1109,7 +1585,7 @@
 
             const prefix = isFromReviewMode 
                 ? `🎉 復習モードを1周クリアしました！\n\n`
-                : `🏆 第${current}周目をクリアしました！（全${wordData.length}問中、今周のミス ${mistakeCount}問）\n\n`;
+                : `🏆 第${current}周目をクリアしました！（全${getActiveIndices().length}問中、今周のミス ${mistakeCount}問）\n\n`;
             const message = `${prefix}第${current}周目の復習を始めますか？`;
 
             showModal('round_clear',
@@ -1157,6 +1633,14 @@
             updateModeUI();
             showCard();
             await saveCloudData();
+
+            if (currentRound === TRANSITION_ROUND && !includeGraduated) {
+                showModal('cheer',
+                    '🎉 第15周目クリアお疲れ様！\n\n第16周目から【入試直前527問】（苦手127問＋千葉県過去問厳選400問）に切り替わりました！\n（※直近3回連続〇の357問はラスト1週間用に大切に保管してあります）',
+                    '527問スタート！🔥',
+                    closeModal
+                );
+            }
         }
 
         window.judge = function(isCorrect, event) {
@@ -1503,32 +1987,73 @@
             }
         }
 
-        // --- デイリー応援メッセージ（1日1回・初回起動時ランダム） ---
+        // --- 試験日カウントダウン＆デイリー応援メッセージ（1日1回・初回起動時ランダム） ---
+        const EXAM_TARGET_Y = 2027;
+        const EXAM_TARGET_M = 2;
+        const EXAM_TARGET_D = 16;
+
         const dailyCheerMessages = [
-            "ラスト2.5カ月がんばれ！",
-            "公立試験が終わったらステーキが待っているよ！",
-            "高校は楽しい事いっぱい。がんばれ！",
-            "朝からお疲れ様！夜も頑張りましょう！"
+            "笑って卒業しよう！",
+            "後悔先に立たず。「やり過ぎたー」の後悔は誉め言葉！",
+            "死ぬこと以外かすり傷、勉強し過ぎてもかすり傷！",
+            "入試終わったら分厚いステーキ（にんにく擦り込みまくり）を食べよう！",
+            "一問不正解ごとにレゴを1ピース没収！",
+            "OSOMA",
+            "ぶわっはぁ～",
+            "自分の選択肢を広げられる男になれっ！",
+            "諦めたらそこで入試終了ですよ。。。",
+            "努力は裏切らない！なんてな・・・。",
+            "やりなさいっ！！"
         ];
+
+        function getJstDateParts(dateObj) {
+            const parts = new Intl.DateTimeFormat('ja-JP', {
+                timeZone: 'Asia/Tokyo',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(dateObj);
+            const map = {};
+            parts.forEach(p => { map[p.type] = p.value; });
+            return {
+                y: parseInt(map.year, 10),
+                m: parseInt(map.month, 10),
+                d: parseInt(map.day, 10),
+                key: `${map.year}/${map.month}/${map.day}`
+            };
+        }
+
+        function getExamCountdownLabel(jstParts) {
+            const todayUtc = Date.UTC(jstParts.y, jstParts.m - 1, jstParts.d);
+            const examUtc = Date.UTC(EXAM_TARGET_Y, EXAM_TARGET_M - 1, EXAM_TARGET_D);
+            const diffDays = Math.round((examUtc - todayUtc) / 86400000);
+            if (diffDays > 1) {
+                return `🔥 公立入試（2/16）まで あと ${diffDays}日！`;
+            } else if (diffDays === 1) {
+                return '🔥 いよいよ明日が公立入試本番！';
+            } else if (diffDays === 0) {
+                return '🔥 いよいよ公立入試本番！全力を出し切れ！';
+            }
+            return '';
+        }
 
         function checkDailyMessage() {
             try {
-                // 日本標準時 (JST) で YYYY-MM-DD を取得
                 const now = new Date();
-                const jstDate = new Intl.DateTimeFormat('ja-JP', {
-                    timeZone: 'Asia/Tokyo',
-                    year: 'numeric',
-                    month: '2-digit',
-                    day: '2-digit'
-                }).format(now);
+                const jstParts = getJstDateParts(now);
+                const jstDate = jstParts.key;
 
                 const lastShown = localStorage.getItem('kouki_last_daily_msg_date');
                 if (lastShown !== jstDate) {
                     const randIdx = Math.floor(Math.random() * dailyCheerMessages.length);
                     const chosenMsg = dailyCheerMessages[randIdx];
+                    const countdownLabel = getExamCountdownLabel(jstParts);
+                    const modalHtml = countdownLabel
+                        ? `<div class="mb-4 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-2xl font-extrabold text-base md:text-lg shadow-md">${countdownLabel}</div><div class="text-lg font-bold text-gray-800 leading-relaxed">${chosenMsg}</div>`
+                        : `<div class="text-lg font-bold text-gray-800 leading-relaxed">${chosenMsg}</div>`;
                     setTimeout(() => {
                         showModal('cheer',
-                            chosenMsg,
+                            modalHtml,
                             'よし、やるぞ！🔥',
                             () => {
                                 localStorage.setItem('kouki_last_daily_msg_date', jstDate);
@@ -1545,11 +2070,11 @@
         // --- 確実な即時初期化 ---
         function startApp() {
             document.getElementById('sync-code-input').value = syncCode;
-            totalWordsDisplay.textContent = wordData.length;
             loadSavedLocalProgress();
             saveRound();
             updateReviewBadge();
-            if (!orderStates.all.indices || orderStates.all.indices.length !== wordData.length) {
+            totalWordsDisplay.textContent = getActiveIndices().length;
+            if (!isOrderValidForActive(orderStates.all.indices)) {
                 initShuffle('all');
             }
             if (!orderStates.review.indices) {
